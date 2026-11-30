@@ -50,7 +50,7 @@ watch(isLoggedIn, () => roomsStore.fetchRooms());
 </script>
 
 <template>
-  <section>
+  <section class="room-list">
     <div class="app-toolbar">
       <h1>{{ t('rooms.title') }}</h1>
       <span class="app-spacer" />
@@ -60,11 +60,10 @@ watch(isLoggedIn, () => roomsStore.fetchRooms());
       </label>
       <InputText v-model="roomText" :placeholder="t('filters.search')" size="small" />
     </div>
-    <p class="app-muted" data-testid="rooms-hint">
-      {{ isLoggedIn ? t('rooms.onlyOwnRooms') : t('rooms.loginForRooms') }}
-    </p>
-    <DataTable :value="visibleRooms" :loading="loading" data-key="id" striped-rows>
-      <template #empty>{{ isLoggedIn ? t('rooms.empty') : t('rooms.emptyVisitor') }}</template>
+    <DataTable :value="visibleRooms" :loading="loading" data-key="id">
+      <template #empty>
+        <span data-testid="rooms-empty">{{ isLoggedIn ? t('rooms.empty') : t('rooms.emptyVisitor') }}</span>
+      </template>
       <Column field="title" :header="t('rooms.columns.title')" sortable>
         <template #body="{ data }">
           <RouterLink :to="{ name: 'roster', params: { slug: (data as RoomListEntry).slug } }">
@@ -147,52 +146,54 @@ watch(isLoggedIn, () => roomsStore.fetchRooms());
 </template>
 
 <style scoped>
+.room-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
 .archived-tag {
   margin-left: 0.5rem;
 }
 
 .progress-lines {
   display: grid;
-  grid-template-columns: max-content minmax(12rem, 1fr);
-  gap: 0.25rem 0.5rem;
+  grid-template-columns: max-content minmax(14rem, 1fr);
+  gap: 0.375rem 0.75rem;
   align-items: center;
+  font-size: 0.8125rem;
+}
+
+.progress-lines > span {
+  color: var(--p-text-muted-color);
 }
 
 .progress-bar {
-  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .room-list-bar {
-  height: 1.25rem;
-  background: var(--p-surface-300);
+  flex: 1;
+  min-width: 6rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--app-surface-sunken);
 }
 
 .room-list-bar :deep(.p-progressbar-value) {
-  background: var(--p-sky-600);
+  border-radius: 999px;
+  background: var(--app-chart-unlocks);
 }
 
 .room-list-bar-checks :deep(.p-progressbar-value) {
-  background: var(--p-emerald-600);
+  background: var(--app-chart-checks);
 }
 
 .room-list-bar-text {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--p-surface-900);
-  text-shadow:
-    1px 0 0 var(--p-surface-0),
-    -1px 0 0 var(--p-surface-0),
-    0 1px 0 var(--p-surface-0),
-    0 -1px 0 var(--p-surface-0),
-    1px 1px 0 var(--p-surface-0),
-    -1px -1px 0 var(--p-surface-0),
-    1px -1px 0 var(--p-surface-0),
-    -1px 1px 0 var(--p-surface-0);
-  pointer-events: none;
+  min-width: 9rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 </style>

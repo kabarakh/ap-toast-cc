@@ -15,7 +15,6 @@ const { t } = useI18n();
 <template>
   <section class="seed-comparison-panel">
     <h2>{{ t('seed.comparison.title') }}</h2>
-    <p class="app-muted">{{ t('seed.comparison.intro') }}</p>
     <div>
       <Button
         :label="t('seed.comparison.compare')"

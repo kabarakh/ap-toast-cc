@@ -26,11 +26,11 @@ const props = defineProps<{ title: string; info?: string; testId: string }>();
 .statistic-section {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-content-border-radius);
-  background: var(--p-content-background);
+  gap: 1rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
   min-width: 0;
 }
 
@@ -41,8 +41,7 @@ const props = defineProps<{ title: string; info?: string; testId: string }>();
 }
 
 .statistic-header h2 {
-  margin: 0;
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 

@@ -22,6 +22,7 @@ export const useUiStore = defineStore(
   () => {
     const locale = ref<Locale>(navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en');
     const colorMode = ref<ColorMode>('system');
+    const fullWidth = ref(false);
     const messages = ref<UiMessage[]>([]);
     const openDialogName = ref<DialogName | null>(null);
     const prefersDark = usePreferredDark();
@@ -66,6 +67,7 @@ export const useUiStore = defineStore(
     return {
       locale,
       colorMode,
+      fullWidth,
       messages,
       openDialogName,
       isDark,
@@ -78,5 +80,5 @@ export const useUiStore = defineStore(
       closeDialog,
     };
   },
-  { persist: { pick: ['locale', 'colorMode'] } },
+  { persist: { pick: ['locale', 'colorMode', 'fullWidth'] } },
 );

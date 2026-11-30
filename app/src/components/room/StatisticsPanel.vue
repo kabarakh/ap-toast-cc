@@ -143,9 +143,9 @@ const unlockedBars = computed(() =>
   <section class="app-main statistics">
     <div class="app-stat-grid" data-testid="statistics">
       <div v-for="card in cards" :key="card.key" class="app-stat statistic" :data-testid="`statistics-${card.key}`">
-        <DonutChart :parts="card.parts" :center="card.center" />
+        <DonutChart :parts="card.parts" :center="card.center" :size="76" />
         <div>
-          <div class="app-muted">{{ card.title }}</div>
+          <div class="statistic-title">{{ card.title }}</div>
           <div class="app-stat-value">{{ card.value }}</div>
           <ul v-if="card.legend" class="statistic-legend">
             <li v-for="part in card.parts" :key="part.key">
@@ -156,7 +156,7 @@ const unlockedBars = computed(() =>
       </div>
     </div>
     <div v-if="hasSlotLock" class="distributions">
-      <div>
+      <div class="app-card distribution">
         <h2>{{ t('statistics.playersByLocked') }}</h2>
         <BarChart
           :bars="lockedBars"
@@ -169,7 +169,7 @@ const unlockedBars = computed(() =>
           <Column field="playerCount" :header="t('statistics.playerCount')" />
         </DataTable>
       </div>
-      <div>
+      <div class="app-card distribution">
         <h2>{{ t('statistics.playersByUnlocked') }}</h2>
         <BarChart
           :bars="unlockedBars"
@@ -203,6 +203,12 @@ const unlockedBars = computed(() =>
   gap: 1rem;
 }
 
+.statistic-title {
+  color: var(--p-text-muted-color);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
 .statistic-legend {
   margin: 0.25rem 0 0;
   padding: 0;
@@ -212,7 +218,20 @@ const unlockedBars = computed(() =>
 
 .distributions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: var(--app-gap);
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.distribution {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+  min-width: 0;
+}
+
+.distribution h2 {
+  font-size: 0.9375rem;
 }
 </style>

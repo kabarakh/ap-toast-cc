@@ -39,7 +39,7 @@ test('the room list shows only the own rooms', async ({ page }) => {
   await expect(page).toHaveTitle('Rooms - TOAST');
   await page.context().clearCookies();
   await page.goto('/');
-  await expect(page.getByTestId('rooms-hint')).toContainText('Log in with Discord');
+  await expect(page.getByTestId('rooms-empty')).toContainText('Log in to see your rooms');
   await expect(page.getByRole('link', { name: 'Big Chill' })).toHaveCount(0);
 });
 

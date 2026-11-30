@@ -58,7 +58,6 @@ onMounted(() => sphereStore.fetch());
         }}
         <template v-if="!isHelper">{{ t('spheres.visibleUpTo', { sphere: overview.visibleMaxSphere }) }}</template>
       </p>
-      <p v-if="showsSphereLocations" class="app-muted">{{ t('control.sphereLocations.hint') }}</p>
       <SphereOverviewTable :spheres="overview.spheres" :item-types="overview.itemTypes" :show-done="showDone">
         <template v-if="showsSphereLocations" #sphere="{ sphere }">
           <Button

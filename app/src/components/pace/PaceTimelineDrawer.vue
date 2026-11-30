@@ -56,7 +56,6 @@ const rowText = computed(() =>
       </Message>
       <ProgressSpinner v-else-if="timelineLoading && !timeline" />
       <template v-else-if="timeline && timelineRow">
-        <p class="app-muted">{{ t('pace.timeline.hint') }}</p>
         <PaceTimeline
           :timeline="timeline"
           :highlight="highlight"

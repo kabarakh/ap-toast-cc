@@ -34,16 +34,18 @@ onMounted(() => {
 <template>
   <section v-if="room" class="locations-view">
     <nav class="app-toolbar">
-      <RouterLink
-        v-for="state in states"
-        :key="state"
-        :to="{ name: `${routePrefix}${state}`, params: { slug: room.slug } }"
-        class="location-tab"
-        :class="{ active: locationState === state }"
-        :data-testid="`location-tab-${state}`"
-      >
-        {{ t(`locations.states.${state}`) }}
-      </RouterLink>
+      <div class="app-segmented">
+        <RouterLink
+          v-for="state in states"
+          :key="state"
+          :to="{ name: `${routePrefix}${state}`, params: { slug: room.slug } }"
+          class="app-segment"
+          :class="{ active: locationState === state }"
+          :data-testid="`location-tab-${state}`"
+        >
+          {{ t(`locations.states.${state}`) }}
+        </RouterLink>
+      </div>
       <span class="app-spacer" />
       <RouterLink
         v-if="isHelper && locationState"
@@ -72,17 +74,6 @@ onMounted(() => {
 .locations-view {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-}
-
-.location-tab {
-  padding: 0.25rem 0.75rem;
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-}
-
-.location-tab.active {
-  border-bottom-color: var(--p-primary-color);
-  font-weight: 600;
+  gap: 1rem;
 }
 </style>

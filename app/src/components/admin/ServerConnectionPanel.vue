@@ -30,7 +30,7 @@ onMounted(() => serverAdmin.fetchStatus());
 <template>
   <section class="app-form">
     <h2>{{ t('server.title') }}</h2>
-    <p class="app-muted">{{ t(hasSlotLock ? 'server.intro' : 'server.introWithoutSlotLock') }}</p>
+    <p class="app-muted">{{ t('server.intro') }}</p>
     <Message severity="warn" :closable="false">{{ t('server.chatHint') }}</Message>
     <template v-if="loggedIn">
       <p data-testid="server-status">{{ t('server.loggedInAs', { slot: connectedSlotName }) }}</p>
@@ -65,7 +65,6 @@ onMounted(() => serverAdmin.fetchStatus());
         {{ t('server.roomPassword') }}
         <Password v-model="loginDraft.roomPassword" :feedback="false" toggle-mask input-id="room-password" />
       </label>
-      <p class="app-muted">{{ t('server.memoryHint') }}</p>
       <div class="app-toolbar">
         <Button
           type="submit"

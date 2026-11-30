@@ -20,12 +20,13 @@ const props = defineProps<{ facts: { key: string; label: string; value: string }
 }
 
 .statistic-fact dt {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 
 .statistic-fact dd {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.125rem;
+  letter-spacing: -0.01em;
 }
 </style>

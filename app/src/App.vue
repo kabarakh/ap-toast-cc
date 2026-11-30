@@ -32,6 +32,7 @@ watchEffect(() => {
   locale.value = ui.locale;
   document.documentElement.lang = ui.locale;
   applyColorMode(ui.isDark);
+  document.documentElement.classList.toggle('app-full-width', ui.fullWidth);
 });
 </script>
 

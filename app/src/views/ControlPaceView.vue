@@ -47,7 +47,6 @@ onUnmounted(() => paceStore.close());
         <p>{{ signalsText }}</p>
         <p>
           {{ t('pace.limits', { minutes: pace.limits.breakLimitMinutes, checks: pace.limits.bulkLimitChecks }) }}
-          {{ t('pace.minimum') }}
         </p>
       </div>
       <h3>{{ t('pace.slotsTitle') }}</h3>
@@ -67,7 +66,6 @@ onUnmounted(() => paceStore.close());
         </template>
       </SlotPaceTable>
       <h3>{{ t('pace.gamesTitle') }}</h3>
-      <p class="app-muted">{{ t('pace.compare') }}</p>
       <GamePaceTable :games="visibleGames" />
     </template>
     <PaceTimelineDrawer />

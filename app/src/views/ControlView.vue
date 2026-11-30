@@ -113,12 +113,12 @@ onMounted(() => {
 
 <template>
   <section v-if="room" class="control">
-    <nav class="control-tabs" data-testid="control-tabs">
+    <nav class="app-segmented" data-testid="control-tabs">
       <template v-for="tab in tabs" :key="tab.name">
         <RouterLink
           v-if="tab.visible"
           :to="{ name: tab.name, params: { slug: room.slug } }"
-          class="control-tab"
+          class="app-segment"
           :class="{ active: activeSection === tab.section }"
           :data-testid="`control-tab-${tab.section}`"
         >
@@ -142,27 +142,6 @@ onMounted(() => {
 .control {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-}
-
-.control-tabs {
-  display: flex;
-  border-bottom: 1px solid var(--p-content-border-color);
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.control-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-}
-
-.control-tab.active {
-  border-bottom-color: var(--p-primary-color);
-  font-weight: 600;
+  gap: 1rem;
 }
 </style>

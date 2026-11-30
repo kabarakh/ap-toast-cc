@@ -24,12 +24,12 @@ const tabs = computed(() =>
 
 <template>
   <section v-if="room" class="statistics-view">
-    <nav class="statistics-tabs" data-testid="statistics-tabs">
+    <nav class="app-segmented" data-testid="statistics-tabs">
       <RouterLink
         v-for="tab in tabs"
         :key="tab.name"
         :to="{ name: tab.name, params: { slug: room.slug } }"
-        class="statistics-tab"
+        class="app-segment"
         :class="{ active: route.name === tab.name }"
         :data-testid="`statistics-tab-${tab.name}`"
       >
@@ -45,24 +45,6 @@ const tabs = computed(() =>
 .statistics-view {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-}
-
-.statistics-tabs {
-  display: flex;
-  border-bottom: 1px solid var(--p-content-border-color);
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.statistics-tab {
-  padding: 0.25rem 0.75rem;
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-}
-
-.statistics-tab.active {
-  border-bottom-color: var(--p-primary-color);
-  font-weight: 600;
+  gap: 1rem;
 }
 </style>

@@ -41,19 +41,37 @@
   --app-pace-unreadable: var(--p-orange-700);
   --app-pace-highlight: var(--p-primary-color);
   --app-pace-dim: rgb(255 255 255 / 0.6);
-  font-family:
-    Inter,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  --app-font: 'IBM Plex Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --app-font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --app-bg: var(--p-surface-50);
+  --app-surface: var(--p-surface-0);
+  --app-surface-sunken: var(--p-surface-100);
+  --app-border: var(--p-surface-200);
+  --app-radius: 10px;
+  --app-page-width: 112rem;
+  font-family: var(--app-font);
+  font-size: 15px;
+  line-height: 1.5;
+  font-feature-settings: 'tnum' 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html.app-full-width {
+  --app-page-width: none;
+}
+
+html.app-dark {
+  --app-bg: var(--p-surface-950);
+  --app-surface: var(--p-surface-900);
+  --app-surface-sunken: color-mix(in srgb, var(--p-surface-950), var(--p-surface-900) 50%);
+  --app-border: color-mix(in srgb, var(--p-surface-700), transparent 40%);
 }
 
 html,
 body {
   margin: 0;
-  background: var(--p-content-background);
+  background: var(--app-bg);
   color: var(--p-text-color);
 }
 
@@ -61,15 +79,75 @@ body {
   min-height: 100vh;
 }
 
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 650;
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+}
+
 a {
   color: var(--p-primary-color);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--p-primary-hover-color);
+}
+
+code,
+kbd,
+.app-mono {
+  font-family: var(--app-font-mono);
+  font-size: 0.9em;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--p-primary-400), transparent 60%);
 }
 
 .app-main {
-  padding: var(--app-gap) 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--app-page-width);
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 3rem;
   display: flex;
   flex-direction: column;
-  gap: var(--app-gap);
+  gap: 1.25rem;
+}
+
+@media (max-width: 40rem) {
+  .app-main {
+    padding: 1rem 1rem 2rem;
+  }
+}
+
+.app-main .app-main {
+  padding: 0;
+  max-width: none;
 }
 
 .app-toolbar {
@@ -85,14 +163,34 @@ a {
 
 .app-form {
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
   max-width: 40rem;
+}
+
+.app-form > h2 {
+  margin-top: 0.5rem;
 }
 
 .app-field {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.375rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.app-field > .app-muted {
+  font-weight: 400;
+}
+
+fieldset.app-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.app-field legend {
+  margin-bottom: 0.375rem;
 }
 
 .app-muted {
@@ -100,21 +198,140 @@ a {
   font-size: 0.875rem;
 }
 
+.app-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+}
+
+.app-tabs {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.app-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.625rem 0;
+  color: var(--p-text-muted-color);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.app-tab:hover {
+  color: var(--p-text-color);
+}
+
+.app-tab.active {
+  color: var(--p-text-color);
+}
+
+.app-tab.active::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--p-primary-color);
+}
+
+.app-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border-radius: 9px;
+  background: var(--app-surface-sunken);
+  border: 1px solid var(--app-border);
+}
+
+.app-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.75rem;
+  border-radius: 6px;
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+
+.app-segment:hover {
+  color: var(--p-text-color);
+}
+
+.app-segment.active {
+  color: var(--p-text-color);
+  background: var(--app-surface);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 0 0 1px var(--app-border);
+}
+
 .app-stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: var(--app-gap);
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
 }
 
 .app-stat {
-  border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-content-border-radius);
-  padding: 1rem;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  padding: 1rem 1.125rem;
 }
 
 .app-stat-value {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.p-datatable {
+  font-size: 0.875rem;
+}
+
+.p-datatable {
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  overflow: hidden;
+  background: var(--app-surface);
+}
+
+:is(.app-card, .statistic-section, .p-dialog, .p-drawer, .p-popover) .p-datatable {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.p-datatable .p-datatable-tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--p-text-muted-color);
+}
+
+.p-message {
+  font-size: 0.875rem;
 }
 
 .inactivity-yellow {
@@ -137,31 +354,6 @@ a {
 
 html.app-dark .unlock-tree-node-goaled text {
   fill: var(--p-green-400);
-}
-
-html.app-dark .room-list-bar {
-  background: var(--p-surface-700);
-}
-
-html.app-dark .room-list-bar .p-progressbar-value {
-  background: var(--p-sky-500);
-}
-
-html.app-dark .room-list-bar-checks .p-progressbar-value {
-  background: var(--p-emerald-500);
-}
-
-html.app-dark .room-list-bar-text {
-  color: var(--p-surface-0);
-  text-shadow:
-    1px 0 0 var(--p-surface-950),
-    -1px 0 0 var(--p-surface-950),
-    0 1px 0 var(--p-surface-950),
-    0 -1px 0 var(--p-surface-950),
-    1px 1px 0 var(--p-surface-950),
-    -1px -1px 0 var(--p-surface-950),
-    1px -1px 0 var(--p-surface-950),
-    -1px 1px 0 var(--p-surface-950);
 }
 
 html.app-dark {
@@ -469,4 +661,60 @@ html.app-dark {
 
 .chart-on-series-8 {
   fill: var(--app-chart-on-series-8);
+}
+
+.p-tabs .p-tablist,
+.p-tabs .p-tabpanels {
+  background: transparent;
+}
+
+.p-tabs .p-tablist-tab-list {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--app-border);
+  border-radius: 9px;
+  background: var(--app-surface-sunken);
+}
+
+.p-tabs .p-tab {
+  padding: 0.3125rem 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  margin: 0;
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.p-tabs .p-tab:not(.p-tab-active):not(.p-disabled):hover {
+  color: var(--p-text-color);
+  background: transparent;
+}
+
+.p-tabs .p-tab-active {
+  color: var(--p-text-color);
+  background: var(--app-surface);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 0 0 1px var(--app-border);
+}
+
+.p-tabs .p-tablist-active-bar {
+  display: none;
+}
+
+label.app-toolbar {
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+.p-tabs .p-tabpanels {
+  padding: 1.5rem 0 0;
+}
+
+.p-tabpanel > * + * {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--app-border);
 }

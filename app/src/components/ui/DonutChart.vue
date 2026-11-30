@@ -9,7 +9,7 @@ const props = withDefaults(defineProps<{ parts: ChartPart[]; center?: string; si
 });
 
 const radius = computed(() => props.size / 2);
-const segments = computed(() => donutSegments(props.parts, radius.value, props.size * 0.16));
+const segments = computed(() => donutSegments(props.parts, radius.value, props.size * 0.12));
 const total = computed(() => props.parts.reduce((sum, part) => sum + part.value, 0));
 const description = computed(() => props.parts.map((part) => `${part.label}: ${part.value}`).join(', '));
 </script>
@@ -24,7 +24,7 @@ const description = computed(() => props.parts.map((part) => `${part.label}: ${p
     class="donut-chart"
     data-testid="donut-chart"
   >
-    <circle v-if="total === 0" :r="radius - props.size * 0.08" class="chart-empty" :stroke-width="props.size * 0.16" />
+    <circle v-if="total === 0" :r="radius - props.size * 0.06" class="chart-empty" :stroke-width="props.size * 0.12" />
     <path v-for="segment in segments" :key="segment.key" :d="segment.path" :class="`chart-${segment.color}`">
       <title>{{ segment.label }}: {{ segment.value }}</title>
     </path>
@@ -46,7 +46,7 @@ const description = computed(() => props.parts.map((part) => `${part.label}: ${p
 
 .donut-center {
   fill: var(--p-text-color);
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 </style>
