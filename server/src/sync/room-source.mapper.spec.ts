@@ -75,12 +75,31 @@ describe('room source mapping', () => {
   it('maps received items to item names and senders', () => {
     const items = receivedItemsByPosition(tracker, [1, 6], itemNames);
     expect(items.get(1)).toEqual([
-      { itemName: 'Unlock Alice', senderPosition: 3 },
-      { itemName: 'Nothing', senderPosition: 2 },
-      { itemName: 'Unlock Bonus Slot 1', senderPosition: 4 },
-      { itemName: 'Unlock Alice', senderPosition: 5 },
+      { itemName: 'Unlock Alice', senderPosition: 3, adminSent: false },
+      { itemName: 'Nothing', senderPosition: 2, adminSent: false },
+      { itemName: 'Unlock Bonus Slot 1', senderPosition: 4, adminSent: false },
+      { itemName: 'Unlock Alice', senderPosition: 5, adminSent: false },
     ]);
-    expect(items.get(6)).toEqual([{ itemName: 'Unlock Carol', senderPosition: 2 }]);
+    expect(items.get(6)).toEqual([{ itemName: 'Unlock Carol', senderPosition: 2, adminSent: false }]);
+  });
+
+  it('marks an item from the server at the cheat location as sent by an admin', () => {
+    const adminTracker = {
+      ...tracker,
+      player_items_received: [
+        {
+          team: 0,
+          player: 1,
+          items: [
+            [1001, -1, 0, 1],
+            [1001, -2, 0, 1],
+            [1001, 5, 3, 1],
+          ] as [number, number, number, number][],
+        },
+      ],
+    };
+    const items = receivedItemsByPosition(adminTracker, [1], new Map([[1001, 'Unlock Alice']]));
+    expect(items.get(1)?.map((item) => item.adminSent)).toEqual([true, false, false]);
   });
 
   it('reads the locked slots from the slot data of SlotLock slots', () => {
@@ -96,10 +115,12 @@ describe('room source mapping', () => {
     const result = detect(cheese);
     expect(result.assignments).toHaveLength(5);
     expect(result.firstUnlockItems).toEqual([
-      { lockerPosition: 1, lockedPosition: 2, senderPosition: 3 },
-      { lockerPosition: 6, lockedPosition: 4, senderPosition: 2 },
+      { lockerPosition: 1, lockedPosition: 2, senderPosition: 3, adminSent: false },
+      { lockerPosition: 6, lockedPosition: 4, senderPosition: 2, adminSent: false },
     ]);
-    expect(result.laterUnlockItems).toEqual([{ lockerPosition: 1, lockedPosition: 2, senderPosition: 5 }]);
+    expect(result.laterUnlockItems).toEqual([
+      { lockerPosition: 1, lockedPosition: 2, senderPosition: 5, adminSent: false },
+    ]);
     expect(result.unknownSlotNames).toEqual([]);
   });
 

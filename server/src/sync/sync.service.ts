@@ -298,7 +298,13 @@ export class SyncService {
       if (lockerSlotId === undefined || lockedSlotId === undefined) {
         continue;
       }
-      if (existing.some((unlock) => unlock.lockerSlotId === lockerSlotId && unlock.lockedSlotId === lockedSlotId)) {
+      const stored = existing.find(
+        (unlock) => unlock.lockerSlotId === lockerSlotId && unlock.lockedSlotId === lockedSlotId,
+      );
+      if (stored) {
+        if (stored.senderSlotId === null && stored.adminSent !== item.adminSent) {
+          await tx.unlockItem.update({ where: { id: stored.id }, data: { adminSent: item.adminSent } });
+        }
         continue;
       }
       await tx.unlockItem.create({
@@ -307,6 +313,7 @@ export class SyncService {
           lockerSlotId,
           lockedSlotId,
           senderSlotId: slotIdByPosition.get(item.senderPosition) ?? null,
+          adminSent: item.adminSent,
           firstSeenAt: now,
           unlockTime: isFirstSync ? null : now,
           timeSource: isFirstSync ? 'unknown' : 'sync',

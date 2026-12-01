@@ -9,6 +9,7 @@ const lock = (senderName: string | null, unlocked = true, unlockTime: string | n
   unlocked,
   senderSlotId: null,
   senderName,
+  adminSent: false,
   unlockTime,
   timeSource: null,
   laterUnlocks: [],

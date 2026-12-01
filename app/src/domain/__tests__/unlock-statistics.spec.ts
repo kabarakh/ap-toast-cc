@@ -23,6 +23,7 @@ const lock = (senderSlotId: number | null, unlockTime: string | null, overrides:
   unlocked: true,
   senderSlotId,
   senderName: null,
+  adminSent: false,
   unlockTime,
   timeSource: unlockTime ? 'sync' : 'unknown',
   laterUnlocks: [],

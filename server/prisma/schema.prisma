@@ -138,6 +138,7 @@ model UnlockItem {
   lockerSlotId Int
   lockedSlotId Int
   senderSlotId Int?
+  adminSent    Boolean   @default(false)
   firstSeenAt  DateTime
   unlockTime   DateTime?
   timeSource   String

@@ -47,7 +47,9 @@ describe('detectLocks', () => {
       input({ receivedItemsByLocker: new Map([[1, [{ itemName: 'Unlock Carol', senderPosition: 2 }]]]) }),
     );
     expect(result.assignments).toEqual([{ lockerPosition: 1, lockedPosition: 4, source: 'detected' }]);
-    expect(result.firstUnlockItems).toEqual([{ lockerPosition: 1, lockedPosition: 4, senderPosition: 2 }]);
+    expect(result.firstUnlockItems).toEqual([
+      { lockerPosition: 1, lockedPosition: 4, senderPosition: 2, adminSent: false },
+    ]);
   });
 
   it('uses only the first unlock item of duplicates and keeps the later items apart', () => {
@@ -64,8 +66,12 @@ describe('detectLocks', () => {
         ]),
       }),
     );
-    expect(result.firstUnlockItems).toEqual([{ lockerPosition: 1, lockedPosition: 2, senderPosition: 3 }]);
-    expect(result.laterUnlockItems).toEqual([{ lockerPosition: 1, lockedPosition: 2, senderPosition: 4 }]);
+    expect(result.firstUnlockItems).toEqual([
+      { lockerPosition: 1, lockedPosition: 2, senderPosition: 3, adminSent: false },
+    ]);
+    expect(result.laterUnlockItems).toEqual([
+      { lockerPosition: 1, lockedPosition: 2, senderPosition: 4, adminSent: false },
+    ]);
   });
 
   it('ignores bonus slot and Nothing items', () => {
@@ -101,7 +107,9 @@ describe('detectLocks', () => {
         ]),
       }),
     );
-    expect(result.firstUnlockItems).toEqual([{ lockerPosition: 1, lockedPosition: 2, senderPosition: 3 }]);
+    expect(result.firstUnlockItems).toEqual([
+      { lockerPosition: 1, lockedPosition: 2, senderPosition: 3, adminSent: false },
+    ]);
     expect(result.unknownSlotNames).toEqual(['Dave']);
   });
 
@@ -117,7 +125,9 @@ describe('detectLocks', () => {
       }),
     );
     expect(result.assignments).toHaveLength(3);
-    expect(result.firstUnlockItems).toEqual([{ lockerPosition: 5, lockedPosition: 2, senderPosition: 4 }]);
+    expect(result.firstUnlockItems).toEqual([
+      { lockerPosition: 5, lockedPosition: 2, senderPosition: 4, adminSent: false },
+    ]);
   });
 
   it('ignores SlotLock slots that are not selected', () => {
@@ -248,6 +258,19 @@ describe('evaluateSlotLockStates', () => {
       status: 'unlocked',
       locks: [{ lockerSlotId: 1, unlocked: true, senderSlotId: 3 }],
       unlockTime: t2,
+    });
+  });
+
+  it('keeps an unlock item that an admin sent as an unlock', () => {
+    const states = evaluateSlotLockStates(
+      [10],
+      [{ lockerSlotId: 1, lockedSlotId: 10 }],
+      [{ ...unlock(1, 10, t1), senderSlotId: null, adminSent: true }],
+    );
+    expect(states.get(10)).toMatchObject({
+      status: 'unlocked',
+      locks: [{ lockerSlotId: 1, unlocked: true, senderSlotId: null, adminSent: true }],
+      unlockTime: t1,
     });
   });
 

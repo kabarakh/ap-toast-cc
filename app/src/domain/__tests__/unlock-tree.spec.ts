@@ -10,6 +10,7 @@ const lock = (lockerSlotId: number, senderSlotId: number | null, unlockTime: str
   unlocked: true,
   senderSlotId,
   senderName: null,
+  adminSent: false,
   unlockTime,
   timeSource: unlockTime ? 'sync' : 'unknown',
   laterUnlocks: [],
@@ -193,5 +194,75 @@ describe('buildUnlockForest with copies in other locked slots', () => {
       [copy(4, 5, 1), copy(4, 2, 4), copy(5, 4, 1), copy(5, 2, 5)],
     );
     expect(names(forest.roots)).toEqual([['Locker', [['Start', [['X', ['Y']]]]]]]);
+  });
+});
+
+describe('buildUnlockForest with admin unlocks and missing senders', () => {
+  const adminLock = (laterUnlocks: SlotLock['laterUnlocks'] = []): SlotLock => ({
+    ...lock(1, null, '2026-10-20T10:00:00Z'),
+    adminSent: true,
+    laterUnlocks,
+  });
+  const base = [
+    slotRow({ id: 1, name: 'Locker', isSlotLock: true, isSelectedSlotLock: true }),
+    slotRow({ id: 2, name: 'Start', lockStatus: 'start_slot' }),
+  ];
+
+  it('puts a slot that an admin sent below its locker until the real item is found', () => {
+    const forest = buildUnlockForest([
+      ...base,
+      slotRow({ id: 3, name: 'X', lockStatus: 'unlocked', locks: [adminLock()] }),
+    ]);
+    const x = forest.roots[0]?.children.find((node) => node.name === 'X');
+    expect(x).toMatchObject({ adminLink: true, adminUnlocks: [{ foundBySlotId: null }] });
+  });
+
+  it('moves the slot below the finder of the real item and skips other admin items', () => {
+    const forest = buildUnlockForest([
+      ...base,
+      slotRow({
+        id: 3,
+        name: 'X',
+        lockStatus: 'unlocked',
+        locks: [
+          adminLock([
+            { senderSlotId: null, firstSeenAt: '2026-10-21T10:00:00Z' },
+            { senderSlotId: 2, firstSeenAt: '2026-10-22T10:00:00Z' },
+          ]),
+        ],
+      }),
+    ]);
+    expect(names(forest.roots)).toEqual([['Locker', [['Start', ['X']]]]]);
+    const x = forest.roots[0]?.children[0]?.children[0];
+    expect(x).toMatchObject({
+      adminLink: false,
+      adminUnlocks: [{ foundBySlotId: 2, foundByName: 'Start', foundAt: '2026-10-22T10:00:00Z' }],
+    });
+  });
+
+  it('puts a slot with a locked sender below its locker and names the sender', () => {
+    const forest = buildUnlockForest([
+      base[0]!,
+      slotRow({ id: 7, name: 'Locker 2', isSlotLock: true, isSelectedSlotLock: true, position: 2 }),
+      base[1]!,
+      slotRow({ id: 4, name: 'Blocked', lockStatus: 'locked', locks: [{ ...lock(1, null, null), unlocked: false }] }),
+      slotRow({ id: 5, name: 'Y', lockStatus: 'unlocked', locks: [{ ...lock(7, 4, null), lockerName: 'Locker 2' }] }),
+    ]);
+    const lockerTwo = forest.roots.find((node) => node.name === 'Locker 2');
+    expect(lockerTwo?.children.map((node) => node.name)).toEqual(['Y']);
+    expect(lockerTwo?.children[0]?.missingSender).toEqual({ slotId: 4, name: 'Blocked', lockStatus: 'locked' });
+  });
+
+  it('keeps the slot below the locked sender when the forecast places the sender', () => {
+    const forest = buildUnlockForest(
+      [
+        ...base,
+        slotRow({ id: 4, name: 'Blocked', lockStatus: 'locked', locks: [{ ...lock(1, null, null), unlocked: false }] }),
+        slotRow({ id: 5, name: 'Y', lockStatus: 'unlocked', locks: [lock(1, 4, null)] }),
+      ],
+      [{ lockedSlotId: 4, lockerSlotId: 1, finderSlotId: 2, locationName: 'Chest', sphere: 1 }],
+    );
+    expect(names(forest.roots)).toEqual([['Locker', [['Start', [['Blocked', ['Y']]]]]]]);
+    expect(forest.roots[0]?.children[0]?.children[0]?.children[0]?.missingSender).toBeNull();
   });
 });

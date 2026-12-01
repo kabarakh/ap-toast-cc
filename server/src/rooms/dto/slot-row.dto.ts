@@ -37,6 +37,8 @@ export class SlotLockDto {
   @ApiProperty({ type: String, nullable: true })
   senderName: string | null;
 
+  adminSent: boolean;
+
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   unlockTime: string | null;
 

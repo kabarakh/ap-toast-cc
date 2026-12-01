@@ -11,7 +11,10 @@ import type { CheeseChecksHistory, CheeseTracker } from '../sources/cheese/chees
 
 export const SLOTLOCK_GAME = 'SlotLock';
 const ITEM_ID_INDEX = 0;
+const LOCATION_INDEX = 1;
 const SENDER_INDEX = 2;
+const SERVER_POSITION = 0;
+const CHEAT_LOCATION = -1;
 const FIRST_PLAYER_POSITION = 1;
 const ALIAS_DISPLAY_PATTERN = /^(.+) \((.+)\)$/;
 const MS_PER_MINUTE = 60_000;
@@ -118,7 +121,15 @@ export function receivedItemsByPosition(
     const entry = tracker.player_items_received.find((received) => received.player === position);
     const items = (entry?.items ?? []).flatMap((item) => {
       const itemName = itemNames.get(item[ITEM_ID_INDEX]);
-      return itemName === undefined ? [] : [{ itemName, senderPosition: item[SENDER_INDEX] }];
+      return itemName === undefined
+        ? []
+        : [
+            {
+              itemName,
+              senderPosition: item[SENDER_INDEX],
+              adminSent: item[SENDER_INDEX] === SERVER_POSITION && item[LOCATION_INDEX] === CHEAT_LOCATION,
+            },
+          ];
     });
     result.set(position, items);
   }

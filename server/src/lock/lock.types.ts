@@ -11,6 +11,7 @@ export interface SlotIdentity {
 export interface ReceivedItem {
   itemName: string;
   senderPosition: number;
+  adminSent?: boolean;
 }
 
 export interface LockOverride {
@@ -37,6 +38,7 @@ export interface FoundUnlockItem {
   lockerPosition: number;
   lockedPosition: number;
   senderPosition: number;
+  adminSent: boolean;
 }
 
 export interface LockDetectionResult {
@@ -55,6 +57,7 @@ export interface StoredUnlock {
   lockerSlotId: number;
   lockedSlotId: number;
   senderSlotId: number | null;
+  adminSent?: boolean;
   unlockTime: Date | null;
   timeSource: UnlockTimeSource;
 }
@@ -74,6 +77,7 @@ export interface SlotLockState {
     lockerSlotId: number;
     unlocked: boolean;
     senderSlotId: number | null;
+    adminSent: boolean;
     unlockTime: Date | null;
     timeSource: UnlockTimeSource | null;
   }[];

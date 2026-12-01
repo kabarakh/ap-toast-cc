@@ -149,6 +149,33 @@ describe('rooms (integration)', () => {
     testApp.fixtureOverrides.delete('ap-tracker');
   });
 
+  it('keeps an unlock item that an admin sent as an unlock and records the real item later', async () => {
+    const { loadFixture } = await import('./fixtures/fixtures.js');
+    const { SyncService } = await import('../src/sync/sync.service.js');
+    const room = (await request(server).get('/api/rooms/big-chill').expect(200)).body as { id: number };
+    const tracker = loadFixture('ap-tracker') as { player_items_received: { player: number; items: number[][] }[] };
+    const lockerTwo = tracker.player_items_received.find((entry) => entry.player === 6);
+    expect(lockerTwo).toBeDefined();
+    lockerTwo?.items.push([1006, -1, 0, 1]);
+    testApp.fixtureOverrides.set('ap-tracker', tracker);
+    await expect(testApp.app.get(SyncService).syncRoom(room.id, 'schedule')).resolves.toBe('success');
+    let rows = await roster();
+    expect(rows['Davey (Dave)']).toMatchObject({
+      lockStatus: 'unlocked',
+      locks: [{ unlocked: true, senderSlotId: null, adminSent: true, laterUnlocks: [] }],
+    });
+
+    lockerTwo?.items.push([1006, 20010, 2, 1]);
+    await expect(testApp.app.get(SyncService).syncRoom(room.id, 'schedule')).resolves.toBe('success');
+    rows = await roster();
+    const alice = rows['Alice'] as { id: number };
+    const daveLock = rows['Davey (Dave)']?.locks[0];
+    expect(daveLock?.adminSent).toBe(true);
+    expect(daveLock?.laterUnlocks.map((later) => later.senderSlotId)).toEqual([alice.id]);
+    expect(daveLock?.laterUnlocks[0]?.firstSeenAt).toEqual(expect.any(String));
+    testApp.fixtureOverrides.delete('ap-tracker');
+  });
+
   it('lets only admins give warnings', async () => {
     const rows = await roster();
     const warning = { slotId: rows['Davey (Dave)']?.id, date: '2026-10-24T10:00:00Z', text: 'Inactive' };

@@ -74,7 +74,12 @@ export function detectLocks(input: LockDetectionInput): LockDetectionResult {
       }
       addDetected(lockerPosition, lockedSlot.position);
       const key = pairKey(lockerPosition, lockedSlot.position);
-      const found = { lockerPosition, lockedPosition: lockedSlot.position, senderPosition: item.senderPosition };
+      const found = {
+        lockerPosition,
+        lockedPosition: lockedSlot.position,
+        senderPosition: item.senderPosition,
+        adminSent: item.adminSent ?? false,
+      };
       if (firstUnlockItems.has(key)) {
         laterUnlockItems.push(found);
       } else {
@@ -142,7 +147,7 @@ export function evaluateSlotLockStates(
 
   const isServerUnlock = (lock: StoredLock): boolean => {
     const unlock = unlocksByPair.get(`${lock.lockerSlotId}:${lock.lockedSlotId}`);
-    return unlock !== undefined && unlock.senderSlotId === null;
+    return unlock !== undefined && unlock.senderSlotId === null && unlock.adminSent !== true;
   };
 
   for (const slotId of slotIds) {
@@ -155,6 +160,7 @@ export function evaluateSlotLockStates(
         lockerSlotId: lock.lockerSlotId,
         unlocked: unlock !== undefined,
         senderSlotId: unlock?.senderSlotId ?? null,
+        adminSent: unlock?.adminSent ?? false,
         unlockTime: unlock?.unlockTime ?? null,
         timeSource: unlock?.timeSource ?? null,
       };

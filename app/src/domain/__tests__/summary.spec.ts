@@ -69,6 +69,7 @@ describe('unlocks sent by a player', () => {
     unlocked,
     senderSlotId,
     senderName: null,
+    adminSent: false,
     unlockTime: null,
     timeSource: null,
     laterUnlocks: laterSenderSlotIds.map((senderSlotId) => ({ senderSlotId, firstSeenAt: null })),

@@ -8,7 +8,7 @@ import Message from 'primevue/message';
 
 import UnlockTreeChart from '@/components/ui/UnlockTreeChart.vue';
 
-import { buildUnlockForest } from '@/domain/unlock-tree';
+import { buildUnlockForest, forestLinkKinds } from '@/domain/unlock-tree';
 import { useCurrentRoomStore } from '@/stores/current-room';
 import { useDependenciesStore } from '@/stores/dependencies';
 import { useStatisticsStore } from '@/stores/statistics';
@@ -43,6 +43,7 @@ const forest = computed(() =>
     ? buildUnlockForest(slots.value, dependencies.value.blockers)
     : unlockForest.value,
 );
+const linkKinds = computed(() => forestLinkKinds(forest.value.roots));
 </script>
 
 <template>
@@ -66,6 +67,12 @@ const forest = computed(() =>
       <li><span class="legend-dot legend-partial" />{{ t('unlockTree.legend.partial') }}</li>
       <li><span class="legend-dot legend-goaled" />{{ t('unlockTree.legend.goaled') }}</li>
       <li v-if="forecastActive"><span class="legend-dot legend-locked" />{{ t('unlockTree.legend.locked') }}</li>
+      <li v-if="linkKinds.admin">
+        <span class="legend-line legend-line-admin" />{{ t('unlockTree.legend.adminLink') }}
+      </li>
+      <li v-if="linkKinds.missingSender">
+        <span class="legend-line legend-line-missing-sender" />{{ t('unlockTree.legend.missingSender') }}
+      </li>
       <li v-if="highlightedIds.size > 0"><span class="legend-dot legend-mine" />{{ t('unlockTree.legend.mine') }}</li>
     </ul>
     <Message v-if="forest.roots.length === 0" severity="info">{{ t('unlockTree.empty') }}</Message>
@@ -141,6 +148,21 @@ const forest = computed(() =>
   background: var(--p-surface-200);
   border-color: var(--p-surface-400);
   border-style: dashed;
+}
+
+.legend-line {
+  display: inline-block;
+  width: 1.5rem;
+  border-top: 2px dashed;
+}
+
+.legend-line-admin {
+  border-top-color: var(--p-primary-color);
+  border-top-style: dotted;
+}
+
+.legend-line-missing-sender {
+  border-top-color: var(--p-red-400);
 }
 
 .legend-mine {

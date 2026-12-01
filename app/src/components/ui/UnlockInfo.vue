@@ -10,7 +10,9 @@ const { t, d } = useI18n();
 const entries = computed(() =>
   props.locks.map((lock) => ({
     key: lock.lockerSlotId,
-    sender: lock.unlocked ? (lock.senderName ?? t('common.unknown')) : t('lockStatus.locked'),
+    sender: lock.unlocked
+      ? (lock.senderName ?? (lock.adminSent ? t('common.adminSent') : t('common.unknown')))
+      : t('lockStatus.locked'),
     locker: props.locks.length > 1 ? lock.lockerName : null,
     unlocked: lock.unlocked,
     time: lock.unlocked && lock.unlockTime ? d(new Date(lock.unlockTime), 'dateTime') : null,

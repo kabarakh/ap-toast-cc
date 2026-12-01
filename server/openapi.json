@@ -2616,6 +2616,9 @@
           },
           "unlocked": {
             "type": "boolean"
+          },
+          "adminSent": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2626,7 +2629,8 @@
           "laterUnlocks",
           "lockerSlotId",
           "lockerName",
-          "unlocked"
+          "unlocked",
+          "adminSent"
         ]
       },
       "SlotRowDto": {

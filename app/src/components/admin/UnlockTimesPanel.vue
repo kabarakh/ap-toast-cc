@@ -41,7 +41,7 @@ const onFileSelected = async (event: Event) => {
         <tr v-for="pair in unlockedPairs" :key="pair.key">
           <td>#{{ pair.slot.position }} {{ pair.slot.name }} <LockStatusTag :status="pair.slot.lockStatus" /></td>
           <td>{{ pair.lock.lockerName }}</td>
-          <td>{{ pair.lock.senderName }}</td>
+          <td>{{ pair.lock.senderName ?? (pair.lock.adminSent ? t('common.adminSent') : '') }}</td>
           <td><UnlockTimeText :time="pair.lock.unlockTime" :source="pair.lock.timeSource" /></td>
           <td>
             <Button

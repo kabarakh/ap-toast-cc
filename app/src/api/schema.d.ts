@@ -869,6 +869,7 @@ export interface components {
             lockerSlotId: number;
             lockerName: string;
             unlocked: boolean;
+            adminSent: boolean;
         };
         SlotRowDto: {
             archipelagoName: string | null;

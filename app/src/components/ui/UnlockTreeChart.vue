@@ -64,6 +64,8 @@ const layout = computed(() => {
         path: linkPath(link.source, link.target),
         partial: link.target.data.node?.kind === 'partial',
         forecast: link.target.data.node?.kind === 'locked',
+        admin: link.target.data.node?.adminLink === true,
+        missingSender: (link.target.data.node?.missingSender ?? null) !== null,
       })),
     otherLinks: nodes.flatMap((target) =>
       (target.data.node?.otherSenderIds ?? []).flatMap((senderId) => {
@@ -152,6 +154,21 @@ const tooltip = (node: UnlockTreeNode): string =>
     t(`lockStatus.${node.lockStatus}`),
     node.unlockTime ? d(new Date(node.unlockTime), 'dateTime') : '',
     node.goaled ? t('unlockTree.goaled') : '',
+    ...node.adminUnlocks.map((admin) =>
+      admin.foundByName === null
+        ? t('unlockTree.adminUnlockOpen', { locker: admin.lockerName })
+        : t('unlockTree.adminUnlockFound', {
+            locker: admin.lockerName,
+            finder: admin.foundByName,
+            time: admin.foundAt ? d(new Date(admin.foundAt), 'dateTime') : t('unlockTimeSource.unknown'),
+          }),
+    ),
+    node.missingSender
+      ? t('unlockTree.missingSender', {
+          name: node.missingSender.name,
+          status: t(`lockStatus.${node.missingSender.lockStatus}`),
+        })
+      : '',
     ...node.openUnlocks.map((copy) =>
       t('unlockTree.openUnlock', { location: copy.locationName, finder: copy.finderName, sphere: copy.sphere }),
     ),
@@ -243,7 +260,12 @@ const tooltip = (node: UnlockTreeNode): string =>
           :key="link.key"
           :d="link.path"
           class="unlock-tree-link"
-          :class="{ 'unlock-tree-link-partial': link.partial, 'unlock-tree-link-forecast': link.forecast }"
+          :class="{
+            'unlock-tree-link-partial': link.partial,
+            'unlock-tree-link-forecast': link.forecast,
+            'unlock-tree-link-admin': link.admin,
+            'unlock-tree-link-missing-sender': link.missingSender,
+          }"
         />
         <path v-for="link in layout.otherLinks" :key="link.key" :d="link.path" class="unlock-tree-link-other" />
         <path
@@ -330,6 +352,16 @@ const tooltip = (node: UnlockTreeNode): string =>
   stroke-dasharray: 1 3;
   stroke-linecap: round;
   opacity: 0.8;
+}
+
+.unlock-tree-link-admin {
+  stroke: var(--p-primary-color);
+  stroke-dasharray: 8 3 2 3;
+}
+
+.unlock-tree-link-missing-sender {
+  stroke: var(--p-red-400);
+  stroke-dasharray: 5 4;
 }
 
 .unlock-tree-link-forecast {

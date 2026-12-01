@@ -97,6 +97,7 @@ export function buildRoster(input: RosterInput): SlotRowDto[] {
           unlocked: lock.unlocked,
           senderSlotId: lock.senderSlotId,
           senderName: lock.senderSlotId === null ? null : (slotsById.get(lock.senderSlotId)?.name ?? null),
+          adminSent: lock.adminSent,
           unlockTime: toIso(lock.unlockTime),
           timeSource: lock.timeSource,
           laterUnlocks: laterUnlocks(lock.lockerSlotId, slot.id),
