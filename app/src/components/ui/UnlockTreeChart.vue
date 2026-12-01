@@ -1,8 +1,13 @@
 <script setup lang="ts">
+import { useFullscreen } from '@vueuse/core';
 import { hierarchy, tree, type HierarchyPointNode } from 'd3-hierarchy';
-import { computed } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 
+import Button from 'primevue/button';
+
+import { downloadPng, downloadSvg, serializeSvg } from './svg-export';
 import type { UnlockTreeNode } from '@/domain/unlock-tree';
 
 interface ChartNode {
@@ -68,6 +73,68 @@ const layout = computed(() => {
   };
 });
 
+const MIN_ZOOM = 0.05;
+const MAX_ZOOM = 3;
+const ZOOM_STEP = 1.25;
+
+const frame = useTemplateRef<HTMLDivElement>('frame');
+const scroller = useTemplateRef<HTMLDivElement>('scroller');
+const chart = useTemplateRef<SVGSVGElement>('chart');
+const { isFullscreen, isSupported: fullscreenSupported, toggle: toggleFullscreen } = useFullscreen(frame);
+const route = useRoute();
+const zoom = ref(1);
+const exporting = ref(false);
+
+const clampZoom = (value: number): number => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
+const zoomIn = () => (zoom.value = clampZoom(zoom.value * ZOOM_STEP));
+const zoomOut = () => (zoom.value = clampZoom(zoom.value / ZOOM_STEP));
+const resetZoom = () => (zoom.value = 1);
+const fitToView = () => {
+  const element = scroller.value;
+  if (!element) {
+    return;
+  }
+  const availableWidth = element.clientWidth - 2;
+  const availableHeight = element.clientHeight - 2;
+  zoom.value = clampZoom(Math.min(1, availableWidth / layout.value.width, availableHeight / layout.value.height));
+};
+
+watch(isFullscreen, async () => {
+  await nextTick();
+  fitToView();
+});
+
+const fileName = (extension: string): string => `unlock-tree-${String(route.params.slug ?? 'room')}.${extension}`;
+
+const exportMarkup = (): string | null => {
+  const element = chart.value;
+  if (!element) {
+    return null;
+  }
+  const background = getComputedStyle(element).getPropertyValue('--p-content-background').trim() || '#ffffff';
+  return serializeSvg(element, layout.value.width, layout.value.height, background);
+};
+
+const exportSvg = () => {
+  const markup = exportMarkup();
+  if (markup) {
+    downloadSvg(markup, fileName('svg'));
+  }
+};
+
+const exportPng = async () => {
+  const markup = exportMarkup();
+  if (!markup) {
+    return;
+  }
+  exporting.value = true;
+  try {
+    await downloadPng(markup, layout.value.width, layout.value.height, fileName('png'));
+  } finally {
+    exporting.value = false;
+  }
+};
+
 const tooltip = (node: UnlockTreeNode): string =>
   [
     node.name,
@@ -82,53 +149,150 @@ const tooltip = (node: UnlockTreeNode): string =>
 </script>
 
 <template>
-  <div class="unlock-tree-scroll">
-    <svg
-      :width="layout.width"
-      :height="layout.height"
-      :viewBox="`0 0 ${layout.width} ${layout.height}`"
-      role="img"
-      :aria-label="t('unlockTree.title')"
-      data-testid="unlock-tree"
-    >
-      <path
-        v-for="link in layout.links"
-        :key="link.key"
-        :d="link.path"
-        class="unlock-tree-link"
-        :class="{ 'unlock-tree-link-partial': link.partial }"
+  <div ref="frame" class="unlock-tree-frame" :class="{ 'unlock-tree-frame-fullscreen': isFullscreen }">
+    <div class="unlock-tree-toolbar">
+      <Button
+        icon="pi pi-search-minus"
+        size="small"
+        text
+        :aria-label="t('unlockTree.zoomOut')"
+        v-tooltip.bottom="t('unlockTree.zoomOut')"
+        @click="zoomOut"
       />
-      <path v-for="link in layout.otherLinks" :key="link.key" :d="link.path" class="unlock-tree-link-other" />
-      <g
-        v-for="point in layout.nodes"
-        :key="point.data.id"
-        :transform="`translate(${point.x},${point.y})`"
-        class="unlock-tree-node"
-        :class="[
-          `unlock-tree-node-${point.data.kind}`,
-          {
-            'unlock-tree-node-goaled': point.data.goaled,
-            'unlock-tree-node-highlighted': highlightedIds.has(point.data.id),
-          },
-        ]"
-        :data-highlighted="highlightedIds.has(point.data.id) || undefined"
-        :data-slot-name="point.data.name"
+      <Button
+        :label="`${Math.round(zoom * 100)} %`"
+        size="small"
+        text
+        :aria-label="t('unlockTree.resetZoom')"
+        v-tooltip.bottom="t('unlockTree.resetZoom')"
+        data-testid="unlock-tree-zoom"
+        @click="resetZoom"
+      />
+      <Button
+        icon="pi pi-search-plus"
+        size="small"
+        text
+        :aria-label="t('unlockTree.zoomIn')"
+        v-tooltip.bottom="t('unlockTree.zoomIn')"
+        @click="zoomIn"
+      />
+      <Button
+        icon="pi pi-arrows-alt"
+        size="small"
+        text
+        :label="t('unlockTree.fit')"
+        data-testid="unlock-tree-fit"
+        @click="fitToView"
+      />
+      <Button
+        v-if="fullscreenSupported"
+        :icon="isFullscreen ? 'pi pi-window-minimize' : 'pi pi-window-maximize'"
+        size="small"
+        text
+        :label="isFullscreen ? t('unlockTree.exitFullscreen') : t('unlockTree.fullscreen')"
+        data-testid="unlock-tree-fullscreen"
+        @click="toggleFullscreen"
+      />
+      <span class="unlock-tree-toolbar-spacer" />
+      <Button
+        icon="pi pi-download"
+        size="small"
+        text
+        label="SVG"
+        :aria-label="t('unlockTree.exportSvg')"
+        v-tooltip.bottom="t('unlockTree.exportSvg')"
+        data-testid="unlock-tree-export-svg"
+        @click="exportSvg"
+      />
+      <Button
+        icon="pi pi-image"
+        size="small"
+        text
+        label="PNG"
+        :loading="exporting"
+        :aria-label="t('unlockTree.exportPng')"
+        v-tooltip.bottom="t('unlockTree.exportPng')"
+        data-testid="unlock-tree-export-png"
+        @click="exportPng"
+      />
+    </div>
+    <div ref="scroller" class="unlock-tree-scroll">
+      <svg
+        ref="chart"
+        :width="layout.width * zoom"
+        :height="layout.height * zoom"
+        :viewBox="`0 0 ${layout.width} ${layout.height}`"
+        role="img"
+        :aria-label="t('unlockTree.title')"
+        data-testid="unlock-tree"
       >
-        <title>{{ tooltip(point.data) }}</title>
-        <circle v-if="highlightedIds.has(point.data.id)" :r="NODE_RADIUS + 4" class="unlock-tree-node-halo" />
-        <circle :r="NODE_RADIUS" />
-        <text :x="LABEL_OFFSET" dy="0.35em">{{ point.data.name }}</text>
-      </g>
-    </svg>
+        <path
+          v-for="link in layout.links"
+          :key="link.key"
+          :d="link.path"
+          class="unlock-tree-link"
+          :class="{ 'unlock-tree-link-partial': link.partial }"
+        />
+        <path v-for="link in layout.otherLinks" :key="link.key" :d="link.path" class="unlock-tree-link-other" />
+        <g
+          v-for="point in layout.nodes"
+          :key="point.data.id"
+          :transform="`translate(${point.x},${point.y})`"
+          class="unlock-tree-node"
+          :class="[
+            `unlock-tree-node-${point.data.kind}`,
+            {
+              'unlock-tree-node-goaled': point.data.goaled,
+              'unlock-tree-node-highlighted': highlightedIds.has(point.data.id),
+            },
+          ]"
+          :data-highlighted="highlightedIds.has(point.data.id) || undefined"
+          :data-slot-name="point.data.name"
+        >
+          <title>{{ tooltip(point.data) }}</title>
+          <circle v-if="highlightedIds.has(point.data.id)" :r="NODE_RADIUS + 4" class="unlock-tree-node-halo" />
+          <circle :r="NODE_RADIUS" />
+          <text :x="LABEL_OFFSET" dy="0.35em">{{ point.data.name }}</text>
+        </g>
+      </svg>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.unlock-tree-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.unlock-tree-frame-fullscreen {
+  height: 100vh;
+  padding: 0.5rem;
+  background: var(--p-content-background);
+}
+
+.unlock-tree-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.unlock-tree-toolbar-spacer {
+  flex: 1;
+}
+
 .unlock-tree-scroll {
   overflow: auto;
   max-height: 75vh;
   border: 1px solid var(--p-content-border-color);
   border-radius: var(--p-content-border-radius);
+}
+
+.unlock-tree-frame-fullscreen .unlock-tree-scroll {
+  flex: 1;
+  max-height: none;
 }
 
 .unlock-tree-link {

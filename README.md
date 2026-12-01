@@ -108,6 +108,8 @@ Admins and admin helpers make an English text for Discord with the slots in the 
 
 The unlock tree shows which slot sent the unlock item of which slot. The SlotLock slot is the root. A slot that needed more than one unlock item is below the sender of the last item. A dotted line connects it with the senders of the other unlock items. Start slots are below the SlotLock slot. The browser builds the tree from the roster; `d3-hierarchy` calculates the layout. A user with own slots can highlight them in the tree; the browser remembers this choice.
 
+A large tree does not fit into the page. A toolbar above the tree zooms it, fits it into the visible area ("Fit") and shows it in full screen; full screen also fits the tree. The export buttons download the complete tree as SVG or PNG, independent of the zoom. For the export, the browser copies the SVG and writes the computed styles (colors, lines, fonts) into each element, because the file has no access to the CSS of the app. The PNG has double resolution; for a very large tree, the browser lowers the resolution so the image stays in the canvas limits. The export file uses the fonts of the computer that opens it, not the web font of the app.
+
 ### Room owner
 
 - The first owner is the owner of the Cheese Tracker who made the room. When the Cheese Tracker gets another owner, the synchronization makes this user the owner of the room, if the user is clear. The old owner then stays admin.

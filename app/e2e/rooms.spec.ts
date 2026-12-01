@@ -158,6 +158,42 @@ test('a player highlights the own slots in the unlock tree', async ({ page }) =>
   await expect(tree.locator('[data-slot-name="Alice"]')).not.toHaveAttribute('data-highlighted');
 });
 
+test('the unlock tree zooms, goes full screen and exports the whole tree', async ({ page }) => {
+  await ensureRoom(page);
+  await page.goto('/room/big-chill/unlock-tree');
+  const tree = page.getByTestId('unlock-tree');
+  await expect(tree.locator('[data-slot-name="Locker"]')).toBeVisible();
+  const zoom = page.getByTestId('unlock-tree-zoom');
+  await expect(zoom).toHaveText('100 %');
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(zoom).toHaveText('125 %');
+  await zoom.click();
+  await expect(zoom).toHaveText('100 %');
+
+  await page.getByTestId('unlock-tree-fullscreen').click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
+  await expect(page.getByTestId('unlock-tree-fullscreen')).toHaveText('Exit full screen');
+  await page.getByTestId('unlock-tree-fullscreen').click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
+
+  const svgDownload = page.waitForEvent('download');
+  await page.getByTestId('unlock-tree-export-svg').click();
+  const svgFile = await svgDownload;
+  expect(svgFile.suggestedFilename()).toBe('unlock-tree-big-chill.svg');
+  const svgStream = await svgFile.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of svgStream) {
+    chunks.push(chunk as Buffer);
+  }
+  const markup = Buffer.concat(chunks).toString('utf8');
+  expect(markup).toContain('Locker');
+  expect(markup).toContain('xmlns="http://www.w3.org/2000/svg"');
+
+  const pngDownload = page.waitForEvent('download');
+  await page.getByTestId('unlock-tree-export-png').click();
+  expect((await pngDownload).suggestedFilename()).toBe('unlock-tree-big-chill.png');
+});
+
 test('a player sees the own slots', async ({ page }) => {
   await ensureRoom(page);
   await loginAs(page, PLAYER);
