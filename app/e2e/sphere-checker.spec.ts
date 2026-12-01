@@ -26,6 +26,54 @@ test('the seed data stays after a reload', async ({ page }) => {
   await expect(page.getByTestId('seed-data')).toContainText('0.6.8');
 });
 
+test('an admin sees the locked slots at the locations of their unlock items', async ({ page }) => {
+  await ensureSeed(page);
+  await loginAs(page, OWNER);
+  const roster = (await (await page.request.get('/api/rooms/big-chill/roster')).json()) as {
+    id: number;
+    name: string;
+    isSelectedSlotLock: boolean;
+    lockStatus: string;
+    locks: { lockerSlotId: number; unlocked: boolean }[];
+  }[];
+  const finder = roster.find((slot) => slot.name === 'Alice');
+  const lockedSlots = roster.filter((slot) => slot.lockStatus === 'locked');
+  expect(finder).toBeDefined();
+  expect(lockedSlots.length).toBeGreaterThan(0);
+  const blockers = lockedSlots.flatMap((slot) =>
+    slot.locks
+      .filter((lock) => !lock.unlocked)
+      .map((lock) => ({
+        lockedSlotId: slot.id,
+        lockerSlotId: lock.lockerSlotId,
+        finderSlotId: finder!.id,
+        locationName: `Chest of ${slot.name}`,
+        sphere: 2,
+      })),
+  );
+  await page.route('**/statistics/dependencies', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), blockers } });
+  });
+
+  await page.goto('/room/big-chill/unlock-tree');
+  const tree = page.getByTestId('unlock-tree');
+  const lockedName = lockedSlots[0]!.name;
+  await expect(tree.locator(`[data-slot-name="${lockedName}"]`)).toHaveCount(0);
+  await page.getByTestId('show-locked-forecast').click();
+  await expect(tree.locator(`[data-slot-name="${lockedName}"]`)).toHaveClass(/unlock-tree-node-locked/);
+  await expect(tree.locator(`[data-slot-name="${lockedName}"] title`)).toContainText(`Chest of ${lockedName}`);
+  await expect(page.getByTestId('unlock-tree-still-locked')).toHaveCount(0);
+});
+
+test('a player does not get the locked slots in the unlock tree', async ({ page }) => {
+  await ensureSeed(page);
+  await loginAs(page, PLAYER);
+  await page.goto('/room/big-chill/unlock-tree');
+  await expect(page.getByTestId('unlock-tree')).toBeVisible();
+  await expect(page.getByTestId('show-locked-forecast')).toHaveCount(0);
+});
+
 test('a player sees the sphere overview and the open locations up to the limit', async ({ page }) => {
   await ensureSeed(page);
   await loginAs(page, PLAYER);

@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 
-import { CHEESE_TRACKER_ID, ensureRoom, ensureSeed, loginAs, OWNER, PLAYER } from './support';
+import { CHEESE_TRACKER_ID, ensureRoom, loginAs, OWNER, PLAYER } from './support';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -192,54 +192,6 @@ test('the unlock tree zooms, goes full screen and exports the whole tree', async
   const pngDownload = page.waitForEvent('download');
   await page.getByTestId('unlock-tree-export-png').click();
   expect((await pngDownload).suggestedFilename()).toBe('unlock-tree-big-chill.png');
-});
-
-test('an admin sees the locked slots at the locations of their unlock items', async ({ page }) => {
-  await ensureSeed(page);
-  await loginAs(page, OWNER);
-  const roster = (await (await page.request.get('/api/rooms/big-chill/roster')).json()) as {
-    id: number;
-    name: string;
-    isSelectedSlotLock: boolean;
-    lockStatus: string;
-    locks: { lockerSlotId: number; unlocked: boolean }[];
-  }[];
-  const finder = roster.find((slot) => slot.name === 'Alice');
-  const lockedSlots = roster.filter((slot) => slot.lockStatus === 'locked');
-  expect(finder).toBeDefined();
-  expect(lockedSlots.length).toBeGreaterThan(0);
-  const blockers = lockedSlots.flatMap((slot) =>
-    slot.locks
-      .filter((lock) => !lock.unlocked)
-      .map((lock) => ({
-        lockedSlotId: slot.id,
-        lockerSlotId: lock.lockerSlotId,
-        finderSlotId: finder!.id,
-        locationName: `Chest of ${slot.name}`,
-        sphere: 2,
-      })),
-  );
-  await page.route('**/statistics/dependencies', async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, json: { ...(await response.json()), blockers } });
-  });
-
-  await page.goto('/room/big-chill/unlock-tree');
-  const tree = page.getByTestId('unlock-tree');
-  const lockedName = lockedSlots[0]!.name;
-  await expect(tree.locator(`[data-slot-name="${lockedName}"]`)).toHaveCount(0);
-  await page.getByTestId('show-locked-forecast').click();
-  await expect(tree.locator(`[data-slot-name="${lockedName}"]`)).toHaveClass(/unlock-tree-node-locked/);
-  await expect(tree.locator(`[data-slot-name="${lockedName}"] title`)).toContainText(`Chest of ${lockedName}`);
-  await expect(page.getByTestId('unlock-tree-still-locked')).toHaveCount(0);
-});
-
-test('a player does not get the locked slots in the unlock tree', async ({ page }) => {
-  await ensureSeed(page);
-  await loginAs(page, PLAYER);
-  await page.goto('/room/big-chill/unlock-tree');
-  await expect(page.getByTestId('unlock-tree')).toBeVisible();
-  await expect(page.getByTestId('show-locked-forecast')).toHaveCount(0);
 });
 
 test('a player sees the own slots', async ({ page }) => {
