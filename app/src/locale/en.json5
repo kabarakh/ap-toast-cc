@@ -441,6 +441,10 @@
     stillLocked: '{count} slots are still locked and are not in the tree.',
     goaled: 'Goal reached',
     highlightMySlots: 'Highlight my slots',
+    showLockedForecast: 'Show locked slots where their unlock items are',
+    forecastIntro: 'A locked slot is below the slot that has its unlock item. When there are more copies of an unlock item, the copy with the lowest sphere counts; a faint dotted line shows the other copies. When a slot needs more than one unlock item, it is below the item that comes last. The tooltip shows all copies with location and sphere.',
+    lockedWithoutLocation: '{count} locked slots have no known location for an unlock item and are not in the tree.',
+    openUnlock: 'Unlock item: {location} in {finder} (sphere {sphere})',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     resetZoom: 'Reset zoom to 100 %',
@@ -456,6 +460,7 @@
       partial: 'Partially unlocked',
       goaled: 'Goal reached',
       mine: 'My slot',
+      locked: 'Locked (expected location)',
     },
   },
   invitations: {

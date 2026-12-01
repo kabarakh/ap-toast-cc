@@ -63,11 +63,20 @@ const layout = computed(() => {
         key: `${link.source.data.node?.id}-${link.target.data.node?.id}`,
         path: linkPath(link.source, link.target),
         partial: link.target.data.node?.kind === 'partial',
+        forecast: link.target.data.node?.kind === 'locked',
       })),
     otherLinks: nodes.flatMap((target) =>
       (target.data.node?.otherSenderIds ?? []).flatMap((senderId) => {
         const source = byId.get(senderId);
         return source ? [{ key: `${senderId}-${target.data.node?.id}-other`, path: linkPath(source, target) }] : [];
+      }),
+    ),
+    alternativeLinks: nodes.flatMap((target) =>
+      (target.data.node?.alternativeFinderIds ?? []).flatMap((finderId) => {
+        const source = byId.get(finderId);
+        return source
+          ? [{ key: `${finderId}-${target.data.node?.id}-alternative`, path: linkPath(source, target) }]
+          : [];
       }),
     ),
   };
@@ -143,6 +152,9 @@ const tooltip = (node: UnlockTreeNode): string =>
     t(`lockStatus.${node.lockStatus}`),
     node.unlockTime ? d(new Date(node.unlockTime), 'dateTime') : '',
     node.goaled ? t('unlockTree.goaled') : '',
+    ...node.openUnlocks.map((copy) =>
+      t('unlockTree.openUnlock', { location: copy.locationName, finder: copy.finderName, sphere: copy.sphere }),
+    ),
   ]
     .filter((line) => line.length > 0)
     .join('\n');
@@ -231,9 +243,15 @@ const tooltip = (node: UnlockTreeNode): string =>
           :key="link.key"
           :d="link.path"
           class="unlock-tree-link"
-          :class="{ 'unlock-tree-link-partial': link.partial }"
+          :class="{ 'unlock-tree-link-partial': link.partial, 'unlock-tree-link-forecast': link.forecast }"
         />
         <path v-for="link in layout.otherLinks" :key="link.key" :d="link.path" class="unlock-tree-link-other" />
+        <path
+          v-for="link in layout.alternativeLinks"
+          :key="link.key"
+          :d="link.path"
+          class="unlock-tree-link-alternative"
+        />
         <g
           v-for="point in layout.nodes"
           :key="point.data.id"
@@ -314,6 +332,20 @@ const tooltip = (node: UnlockTreeNode): string =>
   opacity: 0.8;
 }
 
+.unlock-tree-link-forecast {
+  stroke-dasharray: 6 4;
+  opacity: 0.7;
+}
+
+.unlock-tree-link-alternative {
+  fill: none;
+  stroke: var(--p-surface-400);
+  stroke-width: 1;
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
 .unlock-tree-node circle {
   fill: var(--p-content-background);
   stroke: var(--p-surface-500);
@@ -345,6 +377,17 @@ const tooltip = (node: UnlockTreeNode): string =>
 .unlock-tree-node-partial circle {
   stroke: var(--p-orange-500);
   stroke-dasharray: 2 2;
+}
+
+.unlock-tree-node-locked circle {
+  fill: var(--p-surface-200);
+  stroke: var(--p-surface-400);
+  stroke-dasharray: 3 2;
+}
+
+.unlock-tree-node-locked text {
+  fill: var(--p-text-muted-color);
+  font-style: italic;
 }
 
 .unlock-tree-node-goaled circle {

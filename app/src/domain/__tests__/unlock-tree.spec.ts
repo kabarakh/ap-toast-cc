@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { buildUnlockForest, type UnlockTreeNode } from '../unlock-tree';
 import { slotRow } from './fixtures';
-import type { SlotLock } from '@/api/types';
+import type { Blocker, SlotLock } from '@/api/types';
 
 const lock = (lockerSlotId: number, senderSlotId: number | null, unlockTime: string | null): SlotLock => ({
   lockerSlotId,
@@ -85,5 +85,113 @@ describe('buildUnlockForest', () => {
       slotRow({ id: 4, name: 'C', lockStatus: 'unlocked', locks: [lock(1, 3, null)] }),
     ]);
     expect(names(forest.roots)).toEqual([['Locker', [['B', ['C']]]]]);
+  });
+});
+
+describe('buildUnlockForest with the locations of the open unlock items', () => {
+  const closed = (lockerSlotId: number): SlotLock => ({ ...lock(lockerSlotId, null, null), unlocked: false });
+  const copy = (lockedSlotId: number, finderSlotId: number, sphere: number, lockerSlotId = 1): Blocker => ({
+    lockedSlotId,
+    lockerSlotId,
+    finderSlotId,
+    locationName: `Location ${finderSlotId}-${sphere}`,
+    sphere,
+  });
+  const base = [
+    slotRow({ id: 1, name: 'Locker', isSlotLock: true, isSelectedSlotLock: true }),
+    slotRow({ id: 2, name: 'Start', lockStatus: 'start_slot' }),
+    slotRow({ id: 3, name: 'Open', lockStatus: 'unlocked', locks: [lock(1, 2, null)] }),
+  ];
+
+  it('puts a locked slot below the finder of the copy with the lowest sphere', () => {
+    const forest = buildUnlockForest(
+      [...base, slotRow({ id: 4, name: 'X', lockStatus: 'locked', locks: [closed(1)] })],
+      [copy(4, 2, 5), copy(4, 3, 2)],
+    );
+    expect(names(forest.roots)).toEqual([['Locker', [['Start', [['Open', ['X']]]]]]]);
+    const x = forest.roots[0]?.children[0]?.children[0]?.children[0];
+    expect(x).toMatchObject({ kind: 'locked', alternativeFinderIds: [2] });
+    expect(x?.openUnlocks.map((open) => open.sphere)).toEqual([2, 5]);
+    expect(forest.lockedSlotCount).toBe(0);
+  });
+
+  it('chains locked slots and uses only finders that are in the tree', () => {
+    const forest = buildUnlockForest(
+      [
+        ...base,
+        slotRow({ id: 4, name: 'X', lockStatus: 'locked', locks: [closed(1)] }),
+        slotRow({ id: 5, name: 'Y', lockStatus: 'locked', locks: [closed(1)] }),
+        slotRow({ id: 6, name: 'Z', lockStatus: 'locked', locks: [closed(1)] }),
+      ],
+      [copy(4, 3, 3), copy(5, 4, 1), copy(5, 9, 0), copy(4, 5, 1)],
+    );
+    expect(names(forest.roots)).toEqual([['Locker', [['Start', [['Open', [['X', ['Y']]]]]]]]]);
+    expect(forest.lockedSlotCount).toBe(1);
+  });
+
+  it('uses the last needed item when more SlotLock slots lock a slot', () => {
+    const forest = buildUnlockForest(
+      [
+        base[0]!,
+        slotRow({ id: 7, name: 'Locker 2', isSlotLock: true, isSelectedSlotLock: true, position: 2 }),
+        ...base.slice(1),
+        slotRow({ id: 4, name: 'X', lockStatus: 'locked', locks: [closed(1), closed(7)] }),
+      ],
+      [copy(4, 2, 1, 1), copy(4, 3, 4, 7)],
+    );
+    const x = forest.roots[0]?.children[0]?.children[0]?.children[0];
+    expect(x).toMatchObject({ name: 'X', alternativeFinderIds: [2] });
+  });
+
+  it('leaves out a locked slot when one of its unlock items has no location', () => {
+    const forest = buildUnlockForest(
+      [
+        base[0]!,
+        slotRow({ id: 7, name: 'Locker 2', isSlotLock: true, isSelectedSlotLock: true, position: 2 }),
+        ...base.slice(1),
+        slotRow({ id: 4, name: 'X', lockStatus: 'locked', locks: [closed(1), closed(7)] }),
+      ],
+      [copy(4, 2, 1, 1)],
+    );
+    expect(forest.lockedSlotCount).toBe(1);
+  });
+});
+
+describe('buildUnlockForest with copies in other locked slots', () => {
+  const closed = (lockerSlotId: number): SlotLock => ({ ...lock(lockerSlotId, null, null), unlocked: false });
+  const copy = (lockedSlotId: number, finderSlotId: number, sphere: number): Blocker => ({
+    lockedSlotId,
+    lockerSlotId: 1,
+    finderSlotId,
+    locationName: `Location ${finderSlotId}`,
+    sphere,
+  });
+  const base = [
+    slotRow({ id: 1, name: 'Locker', isSlotLock: true, isSelectedSlotLock: true }),
+    slotRow({ id: 2, name: 'Start', lockStatus: 'start_slot' }),
+  ];
+
+  it('prefers a copy with a lower sphere in a slot that is locked too', () => {
+    const forest = buildUnlockForest(
+      [
+        ...base,
+        slotRow({ id: 4, name: 'X', lockStatus: 'locked', locks: [closed(1)] }),
+        slotRow({ id: 5, name: 'Y', lockStatus: 'locked', locks: [closed(1)] }),
+      ],
+      [copy(4, 2, 1), copy(5, 4, 3), copy(5, 2, 6)],
+    );
+    expect(names(forest.roots)).toEqual([['Locker', [['Start', [['X', ['Y']]]]]]]);
+  });
+
+  it('breaks a cycle of the best copies with a copy in an earlier slot', () => {
+    const forest = buildUnlockForest(
+      [
+        ...base,
+        slotRow({ id: 4, name: 'X', lockStatus: 'locked', locks: [closed(1)] }),
+        slotRow({ id: 5, name: 'Y', lockStatus: 'locked', locks: [closed(1)] }),
+      ],
+      [copy(4, 5, 1), copy(4, 2, 4), copy(5, 4, 1), copy(5, 2, 5)],
+    );
+    expect(names(forest.roots)).toEqual([['Locker', [['Start', [['X', ['Y']]]]]]]);
   });
 });

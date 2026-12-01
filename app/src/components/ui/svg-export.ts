@@ -10,6 +10,7 @@ const INLINED_PROPERTIES = [
   'font-family',
   'font-size',
   'font-weight',
+  'font-style',
 ] as const;
 
 const MAX_CANVAS_SIDE = 16000;

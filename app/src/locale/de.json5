@@ -447,6 +447,10 @@
     stillLocked: '{count} Slots sind noch gesperrt und stehen nicht im Baum.',
     goaled: 'Ziel erreicht',
     highlightMySlots: 'Meine Slots hervorheben',
+    showLockedForecast: 'Gesperrte Slots bei ihren Unlock-Items zeigen',
+    forecastIntro: 'Ein gesperrter Slot steht unter dem Slot, der sein Unlock-Item hat. Gibt es mehrere Kopien eines Unlock-Items, zählt die Kopie mit der niedrigsten Sphere; eine blasse gepunktete Linie zeigt die anderen Kopien. Braucht ein Slot mehr als ein Unlock-Item, steht er unter dem Item, das als letztes kommt. Der Tooltip zeigt alle Kopien mit Location und Sphere.',
+    lockedWithoutLocation: '{count} gesperrte Slots haben keinen bekannten Fundort für ein Unlock-Item und stehen nicht im Baum.',
+    openUnlock: 'Unlock-Item: {location} in {finder} (Sphere {sphere})',
     zoomIn: 'Vergrößern',
     zoomOut: 'Verkleinern',
     resetZoom: 'Zoom auf 100 % setzen',
@@ -462,6 +466,7 @@
       partial: 'Teilweise entsperrt',
       goaled: 'Ziel erreicht',
       mine: 'Mein Slot',
+      locked: 'Gesperrt (erwarteter Fundort)',
     },
   },
   invitations: {
