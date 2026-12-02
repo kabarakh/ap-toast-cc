@@ -41,6 +41,9 @@
   },
   "overrides": {
     "effect": "3.22.5",
+    "engine.io-client": {
+      "ws": "8.23.1"
+    },
     "multer": "2.5.0",
     "openapi-typescript": {
       "typescript": "~6.0.3"
